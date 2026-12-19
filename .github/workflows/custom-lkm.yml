@@ -105,10 +105,9 @@ jobs:
         shell: bash
         run: |
           if [[ -f custom-lkm-build.log ]]; then
-            tail -n 100 custom-lkm-build.log | while IFS= read -r line; do
-              line=${line//'%'/'%25'}; line=${line//$'\r'/'%0D'}; line=${line//$'\n'/'%0A'}
-              echo "::error title=custom-lkm-build::$line"
-            done
+            diagnostic="$(tail -c 6000 custom-lkm-build.log | tr '\r' '\n' | grep -vE '^([[:space:]]*([0-9]+|%|Dload|Upload|Total|Spent|Left|Speed)|$)' | tail -n 30 || true)"
+            diagnostic=${diagnostic//'%'/'%25'}; diagnostic=${diagnostic//$'\r'/'%0D'}; diagnostic=${diagnostic//$'\n'/'%0A'}
+            echo "::error title=custom-lkm-build::$diagnostic"
           fi
 
       - name: Summary
