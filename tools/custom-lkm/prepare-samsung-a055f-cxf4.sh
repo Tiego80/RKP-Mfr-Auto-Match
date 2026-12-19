@@ -17,8 +17,9 @@ K=$(find "$TMP/base" -maxdepth 4 -name Makefile -exec grep -l '^PATCHLEVEL = 19'
 curl -fL --retry 4 "$overlay" -o "$TMP/overlay.tar.gz"
 echo '0abe6e30dbd7a7aef63a4a268ede81223f713245b594fd43c0e122282fb1f0d9  '"$TMP/overlay.tar.gz" | sha256sum -c -
 tar -xzf "$TMP/overlay.tar.gz" -C "$TMP/overlay"
+echo "CXF4 overlay extracted"
 OV=$TMP/overlay
-[[ -d $OV/Kernel && ! -e $OV/Makefile ]] && OV=$OV/Kernel
+if [[ -d $OV/Kernel && ! -e $OV/Makefile ]]; then OV=$OV/Kernel; fi
 shopt -s nullglob; top=("$OV"/*); shopt -u nullglob
 if (( ${#top[@]} == 1 )) && [[ -d ${top[0]} ]]; then OV=${top[0]}; fi
 # Match Samsung's documented partial overlay procedure: apply patch files, then copy payload.
