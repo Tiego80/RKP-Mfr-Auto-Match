@@ -16,7 +16,10 @@ K=$(find "$TMP/base" -maxdepth 4 -name Makefile -exec grep -l '^PATCHLEVEL = 19'
 [[ -n "$K" ]] || { echo 'Could not locate 4.19 OSS root' >&2; exit 1; }
 curl -fL --retry 4 "$overlay" -o "$TMP/overlay.tar.gz"
 echo '0abe6e30dbd7a7aef63a4a268ede81223f713245b594fd43c0e122282fb1f0d9  '"$TMP/overlay.tar.gz" | sha256sum -c -
-tar -xzf "$TMP/overlay.tar.gz" -C "$TMP/overlay"
+echo "CXF4 overlay archive entries:"
+tar -tzf "$TMP/overlay.tar.gz" | head -n 40
+echo "Extracting CXF4 overlay into $TMP/overlay"
+tar -xzf "$TMP/overlay.tar.gz" -C "$TMP/overlay" || { rc=$?; echo "Overlay tar extraction failed with status $rc" >&2; exit "$rc"; }
 echo "CXF4 overlay extracted"
 OV=$TMP/overlay
 if [[ -d $OV/Kernel && ! -e $OV/Makefile ]]; then OV=$OV/Kernel; fi
