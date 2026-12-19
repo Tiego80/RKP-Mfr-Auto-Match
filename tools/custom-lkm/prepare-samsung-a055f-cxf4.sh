@@ -42,7 +42,9 @@ mkdir -p "$K/scripts/oss-cxf4" "$K/scripts/kernelsu"
 cp "$ROOT/tools/custom-lkm/oss-cxf4/kernel-delta.patch" "$K/scripts/oss-cxf4/"
 cp "$ROOT/tools/custom-lkm/oss-cxf4/apply-hook-fixups.py" "$K/scripts/oss-cxf4/"
 cp "$ROOT/tools/custom-lkm/kernelsu/"* "$K/scripts/kernelsu/"
-patch -p1 -F5 --batch --forward -d "$K" -i "$K/scripts/oss-cxf4/kernel-delta.patch"
+# The producing workflow tolerates rejected hunks here, then applies deterministic
+# fixups and validates the completed integration as part of KSUN setup.
+patch -p1 -F5 --batch --forward -d "$K" -i "$K/scripts/oss-cxf4/kernel-delta.patch" || true
 python3 "$K/scripts/oss-cxf4/apply-hook-fixups.py" "$K" "$K/scripts/oss-cxf4/kernel-delta.patch"
 KSUN_DIR="$TMP/ksu_next" bash "$K/scripts/kernelsu/setup-kernelsu.sh"
 # Preserve only kernel source; discard extracted distribution and auxiliary clones.
