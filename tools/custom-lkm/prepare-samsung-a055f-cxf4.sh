@@ -55,7 +55,9 @@ cp "$ROOT/tools/custom-lkm/kernelsu/"* "$K/scripts/kernelsu/"
 # fixups and validates the completed integration as part of KSUN setup.
 patch -p1 -F5 --batch --forward -d "$K" -i "$K/scripts/oss-cxf4/kernel-delta.patch" || true
 python3 "$K/scripts/oss-cxf4/apply-hook-fixups.py" "$K" "$K/scripts/oss-cxf4/kernel-delta.patch"
-KSUN_DIR="$TMP/ksu_next" bash "$K/scripts/kernelsu/setup-kernelsu.sh"
+# KSUN is an external checkout referenced by drivers/kernelsu; keep it outside
+# the temporary extraction workspace so the symlink remains valid for Kbuild.
+KSUN_DIR="$(dirname "$SRC")/ksu_next" bash "$K/scripts/kernelsu/setup-kernelsu.sh"
 # Preserve only kernel source; discard extracted distribution and auxiliary clones.
 rm -rf "$SRC"
 mkdir -p "$SRC"
