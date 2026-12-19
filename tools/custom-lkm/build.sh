@@ -241,6 +241,14 @@ fetch_source() {
         || die "could not fetch $KERNEL_REF from $KERNEL_SOURCE"
     fi
   fi
+  # The pinned integration commit is a source-state recipe, not the kernel tree
+  # for this phone: its checkout is 4.19.325. Rebuild the exact flashed source
+  # from Samsung OSS + CXF4 overlay, G85 connectivity port, production delta and
+  # pinned KSUN/SUSFS integration before modules_prepare.
+  if [[ "$KERNEL_SOURCE" == "https://github.com/Tiego80/kernel_samsung_a05m" && "$KERNEL_REF" == "3efdbc5cbc23a8b955d71b023ce0611fcf911bfa" ]]; then
+    bash "$ROOT/tools/custom-lkm/prepare-samsung-a055f-cxf4.sh" "$WORK/reconstructed-source"
+    SRC="$WORK/reconstructed-source"
+  fi
   if [[ -n "$KERNEL_DIR" ]]; then
     KSRC="$SRC/$KERNEL_DIR"
   else
