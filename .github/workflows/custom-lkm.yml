@@ -98,7 +98,15 @@ jobs:
 
       - name: Build rkpvb.ko
         if: steps.plan.outputs.READY == '1'
-        run: bash tools/custom-lkm/build.sh build
+        run: set -o pipefail; bash tools/custom-lkm/build.sh build 2>&1 | tee custom-lkm-build.log
+
+      - name: Preserve build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: custom-lkm-build-log
+          path: custom-lkm-build.log
+          if-no-files-found: ignore
 
       - name: Summary
         if: steps.plan.outputs.READY == '1'
