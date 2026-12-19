@@ -62,4 +62,8 @@ KSUN_DIR="$(dirname "$SRC")/ksu_next" bash "$K/scripts/kernelsu/setup-kernelsu.s
 rm -rf "$SRC"
 mkdir -p "$SRC"
 cp -a "$K"/. "$SRC"/
+# setup-kernelsu creates a relative symlink from the original extracted tree;
+# recalculate it after relocating the tree into the persistent modules_prepare path.
+KSUN_DIR="$(dirname "$SRC")/ksu_next"
+ln -sfn "$(realpath --relative-to="$SRC/drivers" "$KSUN_DIR/kernel")" "$SRC/drivers/kernelsu"
 printf 'Prepared Samsung OSS CXF4 source (4.19.191 + overlay + G85 port + pinned production delta/KSUN) at %s\n' "$SRC"
