@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Reconstruct the source state used by kernel_samsung_a05m's pinned Image workflow.
 set -euo pipefail
+trap 'rc=$?; echo "source reconstruction failed at line $LINENO (exit $rc): $BASH_COMMAND" >&2; exit "$rc"' ERR
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 SRC=$1
 TMP=${TMPDIR:-/tmp}/custom-lkm-cxf4-$$
@@ -19,7 +20,7 @@ tar -xzf "$TMP/overlay.tar.gz" -C "$TMP/overlay"
 OV=$TMP/overlay
 [[ -d $OV/Kernel && ! -e $OV/Makefile ]] && OV=$OV/Kernel
 shopt -s nullglob; top=("$OV"/*); shopt -u nullglob
-(( ${#top[@]} == 1 )) && [[ -d ${top[0]} ]] && OV=${top[0]}
+if (( ${#top[@]} == 1 )) && [[ -d ${top[0]} ]]; then OV=${top[0]}; fi
 # Match Samsung's documented partial overlay procedure: apply patch files, then copy payload.
 while IFS= read -r -d '' p; do (cd "$K" && patch -p1 -F5 --batch --forward < "$p"); done < <(find "$OV" -name '*.patch' -type f -print0)
 cp -a "$OV"/. "$K"/
