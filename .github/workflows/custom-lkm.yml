@@ -100,13 +100,16 @@ jobs:
         if: steps.plan.outputs.READY == '1'
         run: set -o pipefail; bash tools/custom-lkm/build.sh build 2>&1 | tee custom-lkm-build.log
 
-      - name: Preserve build log on failure
+      - name: Surface build diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: custom-lkm-build-log
-          path: custom-lkm-build.log
-          if-no-files-found: ignore
+        shell: bash
+        run: |
+          if [[ -f custom-lkm-build.log ]]; then
+            tail -n 100 custom-lkm-build.log | while IFS= read -r line; do
+              line=${line//'%'/'%25'}; line=${line//$'\r'/'%0D'}; line=${line//$'\n'/'%0A'}
+              echo "::error title=custom-lkm-build::$line"
+            done
+          fi
 
       - name: Summary
         if: steps.plan.outputs.READY == '1'
