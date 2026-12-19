@@ -17,7 +17,12 @@ K=$(find "$TMP/base" -maxdepth 4 -name Makefile -exec grep -l '^PATCHLEVEL = 19'
 curl -fL --retry 4 "$overlay" -o "$TMP/overlay.tar.gz"
 echo '0abe6e30dbd7a7aef63a4a268ede81223f713245b594fd43c0e122282fb1f0d9  '"$TMP/overlay.tar.gz" | sha256sum -c -
 echo "CXF4 overlay archive entries:"
-tar -tzf "$TMP/overlay.tar.gz" | sed -n '1,40p'
+if tar -tzf "$TMP/overlay.tar.gz" > "$TMP/overlay.list"; then
+  sed -n '1,40p' "$TMP/overlay.list"
+else
+  echo 'Could not list CXF4 overlay tarball' >&2
+  exit 1
+fi
 echo "Extracting CXF4 overlay into $TMP/overlay"
 tar -xzf "$TMP/overlay.tar.gz" -C "$TMP/overlay" || { rc=$?; echo "Overlay tar extraction failed with status $rc" >&2; exit "$rc"; }
 echo "CXF4 overlay extracted"
