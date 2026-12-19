@@ -16,6 +16,7 @@ K=$(find "$TMP/base" -maxdepth 4 -name Makefile -exec grep -l '^PATCHLEVEL = 19'
 [[ -n "$K" ]] || { echo 'Could not locate 4.19 OSS root' >&2; exit 1; }
 curl -fL --retry 4 "$overlay" -o "$TMP/overlay.tar.gz"
 echo '0abe6e30dbd7a7aef63a4a268ede81223f713245b594fd43c0e122282fb1f0d9  '"$TMP/overlay.tar.gz" | sha256sum -c -
+set -x
 echo "CXF4 overlay archive entries:"
 if tar -tzf "$TMP/overlay.tar.gz" > "$TMP/overlay.list"; then
   sed -n '1,40p' "$TMP/overlay.list"
