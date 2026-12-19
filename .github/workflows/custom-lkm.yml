@@ -19,6 +19,8 @@ on:
   push:
     paths:
       - 'custom-lkm/**'
+      - 'tools/custom-lkm/**'
+      - '.github/workflows/custom-lkm.yml'
   workflow_dispatch:
     inputs:
       kernel_source:
