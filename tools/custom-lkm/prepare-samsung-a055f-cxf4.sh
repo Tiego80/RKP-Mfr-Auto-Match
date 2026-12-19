@@ -16,7 +16,6 @@ K=$(find "$TMP/base" -maxdepth 4 -name Makefile -exec grep -l '^PATCHLEVEL = 19'
 [[ -n "$K" ]] || { echo 'Could not locate 4.19 OSS root' >&2; exit 1; }
 curl -fL --retry 4 "$overlay" -o "$TMP/overlay.tar.gz"
 echo '0abe6e30dbd7a7aef63a4a268ede81223f713245b594fd43c0e122282fb1f0d9  '"$TMP/overlay.tar.gz" | sha256sum -c -
-set -x
 echo "CXF4 overlay archive entries:"
 tar -tzf "$TMP/overlay.tar.gz" > "$TMP/overlay.list"
 echo "CXF4 overlay entry count: $(wc -l < "$TMP/overlay.list")"
@@ -29,6 +28,9 @@ shopt -s nullglob; top=("$OV"/*); shopt -u nullglob
 if (( ${#top[@]} == 1 )) && [[ -d ${top[0]} ]]; then OV=${top[0]}; fi
 # Match Samsung's documented partial overlay procedure: apply patch files, then copy payload.
 while IFS= read -r -d '' p; do (cd "$K" && patch -p1 -F5 --batch --forward < "$p"); done < <(find "$OV" -name '*.patch' -type f -print0)
+# Samsung OSS archives preserve read-only permissions; the producer workflow
+# makes the tree writable before applying the partial overlay.
+chmod -R u+w "$K"
 cp -a "$OV"/. "$K"/
 chmod -R u+w "$K"
 
