@@ -1,9 +1,9 @@
 # RKP-Mfr-Auto-Match: this phone's kernel, for building your own rkpvb.ko (docs/custom-lkm.md).
 # Upload this file to the custom-lkm folder of your fork. No serial number, IMEI or account is in it.
 RKPVB_DUMP=1
-DATE=2026-12-19T07:26:07+0330
+DATE=2026-12-20T21:17:53+0330
 MODULE=v0.4.8
-RELEASE=4.19.191-g91093993
+RELEASE=4.19.191
 VERSION=Linux version 4.19.191 (runner@runnervm5g69j) (Android (6443078 based on r383902) clang version 11.0.1 (https://android.googlesource.com/toolchain/llvm-project b397f81060ce6d701042b782172ed13bee898b79), LLD 11.0.1 (/buildbot/tmp/tmp6_m7QH b397f81060ce6d701042b782172ed13bee898b79)) #1 SMP PREEMPT Fri Dec 18 15:10:46 UTC 2026
 MACHINE=aarch64
 KMI=
